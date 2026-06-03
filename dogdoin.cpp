@@ -80,8 +80,8 @@ public:
     virtual TheDog* dupeOnLeft() = 0;
     TheDog* getNeighborDog(int direction);
     void setSelectedState(bool state);
-    virtual bool attack(int direction) = 0; // return attacked's isAlive after attack
-    virtual bool attacked() = 0;            // return isAlive after attacked
+    virtual bool attack(int direction, int damage = 1);
+    virtual bool attacked(int damage);
     virtual void recursionPrint(char outputCommand) = 0;    // call this to print all the dogs after
     virtual void useSkill() = 0;            // trigger 
 };
@@ -114,6 +114,15 @@ bool TheDog::modifyHealth(int healthChange){
 void TheDog::setSelectedState(bool state){
     _selected = state;
 }
+bool TheDog::attack(int direction, int damage){
+    TheDog* target = getNeighborDog(direction);
+    if(target == nullptr)
+        return true;
+    return target->attacked(damage);
+}
+bool TheDog::attacked(int damage){
+    return modifyHealth(-damage);
+}
 
 
 class DogDoinDog : public TheDog{
@@ -135,16 +144,14 @@ TheDog* DogDoinDog::dupeOnLeft(){
     return _prev;
 }
 bool DogDoinDog::attack(int direction){
-    TheDog* toAttack = getNeighborDog(direction);
-    if (_shielded || toAttack == nullptr)
+    if (_shielded == true)
         return true;
-    else
-        return toAttack->attacked();
+    return TheDog::attack(direction);
 }
 bool DogDoinDog::attacked(){
     if(_shielded)
         return true;
-    return modifyHealth(-1);
+    return TheDog::attacked(1);
 }
 void DogDoinDog::useSkill(){
     _shielded = !_shielded;
