@@ -19,9 +19,6 @@
 
 #ifdef _WIN32
 #include <conio.h>
-char getch() {
-    return _getch();
-}
 #else
 #include <termios.h>
 #include <unistd.h>
@@ -49,7 +46,7 @@ public:
     TerminalRawMode(const TerminalRawMode&) = delete;
     TerminalRawMode& operator=(const TerminalRawMode&) = delete;
 };
-char getch() {
+char _getch() {
     TerminalRawMode guard;
     char c;
     if (read(STDIN_FILENO, &c, 1) < 0)
@@ -196,9 +193,8 @@ public:
     void show();
     bool isRunning();
 };
-Screen::Screen(int dog_count){
+Screen::Screen(int dog_count): _input(0), _running(true) {
     _dogSelected = new DogDoinDog();
-    _running = true;
     for(int i = dog_count-1; i >= 1; i--){
         _dogSelected = _dogSelected->dupeOnLeft();
     }
@@ -218,7 +214,7 @@ void Screen::_switchSelected(int direction){
     _dogSelected->setSelectedState(true);
 }
 void Screen::update(){
-    _input = getch();
+    _input = _getch();
     switch (_input) {
     case 'a':
         _switchSelected(-1);
